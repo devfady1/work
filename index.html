@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متابعة الأعمال</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        .header-section {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 2rem;
+            border-radius: 0 0 25px 25px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+        }
+
+        .work-table {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .work-table th {
+            background: var(--primary-gradient);
+            color: white;
+            font-weight: 600;
+            padding: 1rem;
+        }
+
+        .work-table td {
+            padding: 1rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #eee;
+        }
+
+        .badge-completed {
+            background: #28a745;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .badge-pending {
+            background: #ffc107;
+            color: #333;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .badge-paid {
+            background: #17a2b8;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .badge-unpaid {
+            background: #dc3545;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+        }
+
+        .add-form {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-gradient {
+            background: var(--primary-gradient);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .stats-card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .stats-card h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            margin: 0.1rem;
+            cursor: pointer;
+        }
+
+        .total-section {
+            background: var(--primary-gradient);
+            color: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header-section text-center">
+        <h1><i class="bi bi-clipboard-check"></i> متابعة الأعمال</h1>
+        <p>نظام تتبع المهام والمحاسبة - يحفظ تلقائياً</p>
+    </div>
+
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h3 id="totalWorks" style="color:#667eea">0</h3>
+                    <p>إجمالي الأعمال</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h3 id="completedWorks" style="color:#28a745">0</h3>
+                    <p>منجز</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h3 id="paidWorks" style="color:#17a2b8">0</h3>
+                    <p>تم المحاسبة</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card">
+                    <h3 id="totalAmount" style="color:#764ba2">$0</h3>
+                    <p>إجمالي المبالغ</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="add-form">
+            <h5 class="mb-3"><i class="bi bi-plus-circle"></i> إضافة عمل جديد</h5>
+            <form id="addWorkForm" class="row g-3">
+                <div class="col-md-3"><input type="text" class="form-control" id="workName" placeholder="اسم العمل"
+                        required></div>
+                <div class="col-md-2"><input type="number" class="form-control" id="workPrice" placeholder="السعر ($)"
+                        step="0.01"></div>
+                <div class="col-md-2"><input type="text" class="form-control" id="workNotes" placeholder="ملاحظات">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" id="workStatus">
+                        <option value="pending">قيد العمل</option>
+                        <option value="completed">منجز</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" id="workPaid">
+                        <label class="form-check-label" for="workPaid">محاسب</label>
+                    </div>
+                </div>
+                <div class="col-md-2"><button type="submit" class="btn btn-gradient w-100"><i class="bi bi-plus"></i>
+                        إضافة</button></div>
+            </form>
+        </div>
+
+        <div class="work-table">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>العمل</th>
+                        <th>الحالة</th>
+                        <th>السعر</th>
+                        <th>المحاسبة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="worksTableBody"></tbody>
+            </table>
+        </div>
+
+        <div class="total-section mt-4">
+            <div class="row">
+                <div class="col-md-4 text-center">
+                    <h5>إجمالي المحاسبة</h5>
+                    <h3 id="paidTotal">$0</h3>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h5>غير محاسب</h5>
+                    <h3 id="unpaidTotal">$0</h3>
+                </div>
+                <div class="col-md-4 text-center">
+                    <h5>المجموع الكلي</h5>
+                    <h3 id="grandTotal">$0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 text-center">
+            <button class="btn btn-success me-2" onclick="exportData()"><i class="bi bi-download"></i> تصدير</button>
+            <button class="btn btn-info" onclick="document.getElementById('importFile').click()"><i
+                    class="bi bi-upload"></i> استيراد</button>
+            <input type="file" id="importFile" style="display:none" accept=".json" onchange="importData(event)">
+        </div>
+    </div>
+
+    <script>
+        // البيانات المحفوظة في localStorage
+        let works = JSON.parse(localStorage.getItem('works')) || [
+            { id: 1, name: 'ربط البصمة', completed: true, price: 0, paid: true, notes: 'مستقل' },
+            { id: 2, name: 'ربط الأجهزة الطبية واستقبال الوظائف الحيوية', completed: true, price: 0, paid: true, notes: '' },
+            { id: 3, name: 'تعديل VPS', completed: true, price: 75, paid: true, notes: '' },
+            { id: 4, name: 'حجز مواعيد العمليات', completed: true, price: 75, paid: true, notes: '' }
+        ];
+
+        function saveWorks() {
+            localStorage.setItem('works', JSON.stringify(works));
+            renderWorks();
+            updateStats();
+        }
+
+        function renderWorks() {
+            const tbody = document.getElementById('worksTableBody');
+            if (works.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center py-4 text-muted">لا توجد أعمال</td></tr>';
+                return;
+            }
+            tbody.innerHTML = works.map((w, i) => `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td><strong>${w.name}</strong>${w.notes ? `<br><small class="text-muted">${w.notes}</small>` : ''}</td>
+                    <td><span class="badge-${w.completed ? 'completed' : 'pending'}">${w.completed ? '✓ منجز' : '⏳ قيد العمل'}</span></td>
+                    <td><strong>${w.price > 0 ? '$' + parseFloat(w.price).toFixed(2) : '-'}</strong></td>
+                    <td><span class="badge-${w.paid ? 'paid' : 'unpaid'}">${w.paid ? '✓ تم' : '✗ لم تتم'}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-success action-btn" onclick="toggleCompleted(${w.id})"><i class="bi bi-check-circle"></i></button>
+                        <button class="btn btn-sm btn-outline-info action-btn" onclick="togglePaid(${w.id})"><i class="bi bi-cash"></i></button>
+                        <button class="btn btn-sm btn-outline-warning action-btn" onclick="editWork(${w.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger action-btn" onclick="deleteWork(${w.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateStats() {
+            const total = works.length;
+            const completed = works.filter(w => w.completed).length;
+            const paid = works.filter(w => w.paid).length;
+            const totalAmount = works.reduce((sum, w) => sum + (parseFloat(w.price) || 0), 0);
+            const paidAmount = works.filter(w => w.paid).reduce((sum, w) => sum + (parseFloat(w.price) || 0), 0);
+            document.getElementById('totalWorks').textContent = total;
+            document.getElementById('completedWorks').textContent = completed;
+            document.getElementById('paidWorks').textContent = paid;
+            document.getElementById('totalAmount').textContent = '$' + totalAmount.toFixed(2);
+            document.getElementById('paidTotal').textContent = '$' + paidAmount.toFixed(2);
+            document.getElementById('unpaidTotal').textContent = '$' + (totalAmount - paidAmount).toFixed(2);
+            document.getElementById('grandTotal').textContent = '$' + totalAmount.toFixed(2);
+        }
+
+        document.getElementById('addWorkForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const newId = works.length > 0 ? Math.max(...works.map(w => w.id)) + 1 : 1;
+            works.push({
+                id: newId,
+                name: document.getElementById('workName').value.trim(),
+                price: parseFloat(document.getElementById('workPrice').value) || 0,
+                notes: document.getElementById('workNotes').value.trim(),
+                completed: document.getElementById('workStatus').value === 'completed',
+                paid: document.getElementById('workPaid').checked
+            });
+            saveWorks();
+            this.reset();
+        });
+
+        function toggleCompleted(id) { const w = works.find(x => x.id === id); if (w) { w.completed = !w.completed; saveWorks(); } }
+        function togglePaid(id) { const w = works.find(x => x.id === id); if (w) { w.paid = !w.paid; saveWorks(); } }
+        function deleteWork(id) { if (confirm('حذف؟')) { works = works.filter(w => w.id !== id); saveWorks(); } }
+        function editWork(id) {
+            const w = works.find(x => x.id === id);
+            if (w) {
+                const name = prompt('اسم العمل:', w.name); if (name === null) return;
+                const price = prompt('السعر ($):', w.price); if (price === null) return;
+                const notes = prompt('ملاحظات:', w.notes || '');
+                w.name = name; w.price = parseFloat(price) || 0; w.notes = notes || '';
+                saveWorks();
+            }
+        }
+        function exportData() {
+            const blob = new Blob([JSON.stringify(works, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = 'works_' + new Date().toISOString().split('T')[0] + '.json'; a.click();
+        }
+        function importData(e) {
+            const file = e.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) { try { works = JSON.parse(ev.target.result); saveWorks(); alert('تم!'); } catch { alert('خطأ!'); } };
+            reader.readAsText(file);
+        }
+
+        // تحميل البيانات عند فتح الصفحة
+        renderWorks();
+        updateStats();
+    </script>
+</body>
+
+</html>
